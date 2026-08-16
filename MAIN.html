@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Detect UI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --bg: #07111f;
+            --topbar: rgba(12, 22, 40, 0.85);
+            --panel: #0d1b2f;
+            --panel2: #10233d;
+            --card: #132845;
+            --text: #ecf4ff;
+            --muted: #93a7c3;
+            --accent: #28c840;
+            --danger: #ff5f57;
+            --warning: #febc2e;
+            --font-main: 'Inter', 'Segoe UI', sans-serif;
+            --font-mono: Consolas, monospace;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--panel2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1e3a5f;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2a5082;
+        }
+
+        .topbar {
+            height: 72px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            background: var(--topbar);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 10;
+        }
+
+        .topbar-left h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .topbar-left p {
+            margin: 2px 0 0 0;
+            font-size: 13px;
+            color: #a9bdd5;
+            font-weight: 400;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            background: #13233a;
+            color: var(--muted);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background: #1b3557;
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-btn.active[data-tab="detect"] {
+            background: #123b64;
+        }
+
+        .tab-btn.active[data-tab="enroll"] {
+            background: #153c2b;
+        }
+
+        .tab-btn.active[data-tab="manage"] {
+            background: #2c2148;
+        }
+
+        .tab-btn.active[data-tab="telegram"] {
+            background: #43310c;
+        }
+
+        .body-container {
+            flex: 1;
+            display: flex;
+            padding: 16px;
+            gap: 16px;
+            overflow: hidden;
+        }
+
+        .scene {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            gap: 16px;
+            animation: fadeIn 0.3s ease;
+            padding-right: 8px;
+        }
+
+        .scene.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .right-rail {
+            width: 320px;
+            flex-shrink: 0;
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .rail-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .rail-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rail-label {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        select,
+        input[type="text"] {
+            width: 100%;
+            background: #0a1220;
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        select:focus,
+        input[type="text"]:focus {
+            border-color: #3b82f6;
+        }
+
+        button.action-btn {
+            width: 100%;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button.action-btn:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+        }
+
+        button.action-btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #1e7b4b, #2aa063);
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, #a63b46, #c54a56);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #175f8e, #207db8);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #9d6b23, #c5862a);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #5b2c6f, #7d3c98);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .status-running {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .status-stopped {
+            background: var(--danger);
+        }
+
+        .status-text {
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #8ba7c7;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        /* Scene Specifics */
+        .scene-header {
+            font-size: 16px;
+            font-weight: 700;
+            color: #bfe7ff;
+            margin: 4px 0 8px 0;
+        }
+
+        .video-container {
+            background: #09101f;
+            height: 600px;
+            border-radius: 12px;
+            border: 1px solid rgba(30, 75, 119, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .video-placeholder {
+            color: #85a6cc;
+            font-size: 18px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .rtsp-bar {
+            display: flex;
+            background: var(--panel2);
+            padding: 12px;
+            border-radius: 8px;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .rtsp-bar label {
+            font-weight: 700;
+            font-size: 14px;
+            color: #c8dbf2;
+            white-space: nowrap;
+        }
+
+        .console {
+            background: var(--panel);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 250px;
+            flex: 1;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .console-header {
+            background: #0b1425;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.5);
+        }
+
+        .console-dots span {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .console-body {
+            background: #09101f;
+            flex: 1;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: #dce8f7;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .db-preview {
+            background: #09101f;
+            border: 1px solid #2a3c57;
+            border-radius: 8px;
+            height: 400px;
+            padding: 16px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            overflow-y: auto;
+            white-space: pre;
+            color: #dce8f7;
+            margin-bottom: 16px;
+        }
+
+        .tele-grid {
+            display: grid;
+            grid-template-rows: 1fr 1fr 1fr;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .separator {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 8px 0;
+        }
+
+        /* Modal for DB Delete */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background: var(--bg);
+            border: 1px solid var(--panel2);
+            padding: 24px;
+            border-radius: 12px;
+            width: 400px;
+        }
+
+        .modal h3 {
+            margin-top: 0;
+        }
+
+        .modal select {
+            margin-bottom: 20px;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1 id="top-title">DETECT</h1>
+            <p id="top-subtitle">combined.py — RTSP stream + AI detection</p>
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-tab="detect">Detect</button>
+            <button class="tab-btn" data-tab="enroll">Enroll</button>
+            <button class="tab-btn" data-tab="manage">Manage DB</button>
+            <button class="tab-btn" data-tab="telegram">Telegram</button>
+        </div>
+    </div>
+
+    <div class="body-container">
+
+        <!-- DETECT SCENE -->
+        <div class="scene active" id="scene-detect">
+            <div class="scene-header">Live detection window (Web Preview)</div>
+            <div class="video-container">
+                <div class="video-placeholder" id="placeholder-detect">SECURITY MONITOR<br><br>Press ▶ Start Stream to
+                    begin</div>
+                <img id="video-detect" alt="Stream Detect" />
+            </div>
+            <div class="rtsp-bar">
+                <label>Stream URL</label>
+                <input type="text" id="rtsp-detect"
+                    value="rtsp://admin:admin@192.168.1.3:554/avstream/channel=1/stream=0.sdp" />
+            </div>
+            <div class="console">
+                <div class="console-header">
+                    <div class="console-dots">
+                        <span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span
+                            style="background:#28c840"></span>
+                    </div>
+                    Detect terminal • combined.py stdout
+                </div>
+                <div class="console-body" id="console-detect">Ready — click 'Start Stream' in the control panel.<br>
+                </div>
+            </div>
+        </div>
+
+        <!-- ENROLL SCENE -->
+        <div class="scene" id="scene-enroll">
+            <div class="scene-header">Enrollment workspace</div>
+            <div class="video-container">
+                <div class="video-placeholder" id="placeholder-enroll">ENROLLMENT WORKSPACE<br><br>Press ▶ Start
+                    Enrollment to begin<br><br><span style="font-size:14px;color:#a9bdd5;">Note: Enrollment requires
+                        keyboard input, so it will open a separate OpenCV window.</span></div>
+            </div>
+            <div class="rtsp-bar">
+                <label>Stream URL</label>
+                <input type="text" id="rtsp-enroll"
+                    value="rtsp://admin:admin@192.168.1.3:554/avstream/channel=1/stream=0.sdp" />
+            </div>
+            <div class="console">
+                <div class="console-header">
+                    <div class="console-dots">
+                        <span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span
+                            style="background:#28c840"></span>
+                    </div>
+                    Enroll terminal • enroll.py stdout
+                </div>
+                <div class="console-body" id="console-enroll">Ready — click 'Start Enrollment' in the control panel.<br>
+                </div>
+            </div>
+        </div>
+
+        <!-- MANAGE DB SCENE -->
+        <div class="scene" id="scene-manage">
+            <div class="scene-header" style="color: #bfb1ff;">Database preview — database.npy</div>
+            <p style="color: #7f95b6; margin:0 0 10px 0; font-size: 13px;">Changes take effect immediately and are
+                written to disk.</p>
+
+            <div class="db-preview" id="db-preview-box">Loading database...</div>
+
+            <div class="console" style="min-height: 150px;">
+                <div class="console-header">
+                    <div class="console-dots">
+                        <span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span
+                            style="background:#28c840"></span>
+                    </div>
+                    Manage DB log
+                </div>
+                <div class="console-body" id="console-manage">DB manager ready — use the buttons in the control panel
+                    →<br></div>
+            </div>
+        </div>
+
+        <!-- TELEGRAM SCENE -->
+        <div class="scene" id="scene-telegram">
+            <div class="scene-header" style="color: #e5c07b;">Telegram Integrations</div>
+            <div class="tele-grid">
+                <div class="console">
+                    <div class="console-header">Telegram Bot (telegram_bot.py)</div>
+                    <div class="console-body" id="console-tele_bot">Ready.</div>
+                </div>
+                <div class="console">
+                    <div class="console-header">Folder Watcher (folder_watcher.py)</div>
+                    <div class="console-body" id="console-tele_watch">Ready.</div>
+                </div>
+                <div class="console">
+                    <div class="console-header">Pairing Generator (pairing_generator.py)</div>
+                    <div class="console-body" id="console-tele_pair">Ready.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT RAIL (DYNAMIC) -->
+        <div class="right-rail" id="rail-content"></div>
+    </div>
+
+    <!-- DB DELETE MODAL -->
+    <div class="modal-overlay" id="db-modal">
+        <div class="modal">
+            <h3>Delete Person</h3>
+            <p>Select the person to remove:</p>
+            <select id="db-delete-select"></select>
+            <div class="modal-btns">
+                <button class="action-btn btn-blue" style="width:auto;"
+                    onclick="document.getElementById('db-modal').style.display='none'">Cancel</button>
+                <button class="action-btn btn-red" style="width:auto;" id="confirm-delete-btn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Templates for Right Rail content
+        const railTemplates = {
+            detect: `
+            <div class="rail-label">Camera</div>
+            <div class="card">
+                <div style="font-weight:700; margin-bottom:8px;">Camera ▾</div>
+                <select id="cam-detect">
+                    <option value="1">1 — IP Camera (RTSP)</option>
+                    <option value="2">2 — Laptop Webcam</option>
+                </select>
+            </div>
+            <div class="rail-label">Process control</div>
+            <div class="rail-section">
+                <button class="action-btn btn-green" onclick="startProcess('detect')">▶ Start Stream</button>
+                <button class="action-btn btn-red" onclick="stopProcess('detect')">■ Stop Stream</button>
+            </div>
+            <div class="card" style="margin-top:auto;">
+                <div style="font-weight:700; margin-bottom:4px; font-size:13px; color:#a9bdd5;">STATUS</div>
+                <div class="status-text" id="status-detect">
+                    <span class="status-dot status-stopped"></span> Stopped
+                </div>
+            </div>
+            <div class="help-text">
+                stdout is streamed here so you see FPS / alert logs. We also show a web preview.
+            </div>
+        `,
+            enroll: `
+            <div class="rail-label">Camera</div>
+            <div class="card">
+                <div style="font-weight:700; margin-bottom:8px;">Camera ▾</div>
+                <select id="cam-enroll">
+                    <option value="1">1 — IP Camera (RTSP)</option>
+                    <option value="2">2 — Laptop Webcam</option>
+                </select>
+            </div>
+            <div class="rail-label">Process control</div>
+            <div class="rail-section">
+                <button class="action-btn btn-green" onclick="startProcess('enroll')">▶ Start Enrollment</button>
+                <button class="action-btn btn-red" onclick="stopProcess('enroll')">■ Stop Enrollment</button>
+            </div>
+            <div class="card" style="margin-top:auto;">
+                <div style="font-weight:700; margin-bottom:4px; font-size:13px; color:#a9bdd5;">STATUS</div>
+                <div class="status-text" id="status-enroll">
+                    <span class="status-dot status-stopped"></span> Stopped
+                </div>
+            </div>
+            <div class="help-text">After stopping, the DB is auto-refreshed in Manage DB.</div>
+        `,
+            manage: `
+            <div class="rail-label">Database actions</div>
+            <div class="rail-section">
+                <button class="action-btn" style="background:#9a3750" onclick="openDeleteModal()">Delete person</button>
+                <div class="separator"></div>
+                <button class="action-btn btn-red" onclick="clearDB()">⚠ Clear entire database</button>
+            </div>
+            <div class="help-text">
+                This panel reads & writes database.npy directly.
+            </div>
+        `,
+            telegram: `
+            <div class="rail-label">Start individual</div>
+            <div class="rail-section">
+                <button class="action-btn" style="background:#9c6a20" onclick="startProcess('tele_bot')">▶ Start Bot</button>
+                <button class="action-btn" style="background:#2c6b9e" onclick="startProcess('tele_watch')">▶ Start Watcher</button>
+                <button class="action-btn" style="background:#6a3c9e" onclick="startProcess('tele_pair')">▶ Generate Pairing</button>
+            </div>
+            <div class="separator"></div>
+            <div class="rail-label">Stop individual</div>
+            <div class="rail-section">
+                <button class="action-btn" style="background:#5e3a20" onclick="stopProcess('tele_bot')">■ Stop Bot</button>
+                <button class="action-btn" style="background:#1b4263" onclick="stopProcess('tele_watch')">■ Stop Watcher</button>
+                <button class="action-btn" style="background:#412563" onclick="stopProcess('tele_pair')">■ Stop Pairing</button>
+            </div>
+            <div class="card" style="margin-top:auto;">
+                <div style="font-weight:700; margin-bottom:4px; font-size:13px; color:#a9bdd5;">STATUS SUMMARY</div>
+                <div style="display:flex; justify-content:space-between; margin-top:8px;">
+                    <span style="font-size:12px; color:#ccc;">Bot</span>
+                    <span id="status-tele_bot" style="font-size:12px; font-weight:700; color:#a63b46;">Stopped</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:4px;">
+                    <span style="font-size:12px; color:#ccc;">Watcher</span>
+                    <span id="status-tele_watch" style="font-size:12px; font-weight:700; color:#a63b46;">Stopped</span>
+                </div>
+            </div>
+        `
+        };
+
+        const topbarData = {
+            detect: { title: "DETECT", sub: "combined.py — RTSP stream + AI detection" },
+            enroll: { title: "ENROLL", sub: "enroll.py — capture & save face embeddings" },
+            manage: { title: "MANAGE DB", sub: "database.npy — enroll & delete people" },
+            telegram: { title: "TELEGRAM", sub: "Bot / folder-watcher / pairing generator" }
+        };
+
+        let activeTab = 'detect';
+        let dbData = [];
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+
+                const tab = e.target.getAttribute('data-tab');
+                activeTab = tab;
+
+                document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+                document.getElementById(`scene-${tab}`).classList.add('active');
+
+                document.getElementById('top-title').innerText = topbarData[tab].title;
+                document.getElementById('top-subtitle').innerText = topbarData[tab].sub;
+
+                document.getElementById('rail-content').innerHTML = railTemplates[tab];
+
+                if (tab === 'manage') refreshDB();
+
+                // Re-render status manually when tab changes
+                updateUIStatus();
+            });
+        });
+
+        // Initialize Rail
+        document.getElementById('rail-content').innerHTML = railTemplates['detect'];
+
+        // Backend Server Base URL
+        const BASE_URL = window.location.protocol === 'file:' ? 'http://localhost:5000' : '';
+        let serverConnected = true;
+
+        // Show error banner if backend is not running
+        function checkServerConnection(success) {
+            let banner = document.getElementById('server-error-banner');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'server-error-banner';
+                banner.style.cssText = "position:fixed; top:0; left:0; right:0; background:#a63b46; color:white; text-align:center; padding:12px; font-weight:bold; z-index:9999; box-shadow:0 2px 10px rgba(0,0,0,0.5); font-size:15px;";
+                banner.innerHTML = "⚠️ ERROR: Cannot connect to backend_server.py! Please open your terminal and run <code>python backend_server.py</code>";
+                document.body.appendChild(banner);
+            }
+            if (success) {
+                banner.style.display = 'none';
+                if (!serverConnected) {
+                    serverConnected = true;
+                    refreshDB(); // Refresh DB when server comes back online
+                }
+            } else {
+                banner.style.display = 'block';
+                serverConnected = false;
+            }
+        }
+
+        // API Calls
+        async function startProcess(scene) {
+            if (!serverConnected) return alert("Please run 'python backend_server.py' first!");
+            const payload = { scene };
+            if (scene === 'detect' || scene === 'enroll') {
+                payload.cam = document.getElementById(`cam-${scene}`).value;
+                payload.rtsp = document.getElementById(`rtsp-${scene}`).value;
+            }
+            try {
+                await fetch(`${BASE_URL}/api/start`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (scene === 'detect') {
+                    const img = document.getElementById(`video-${scene}`);
+                    const placeholder = document.getElementById(`placeholder-${scene}`);
+                    const host = window.location.hostname || 'localhost';
+                    setTimeout(() => {
+                        img.src = `http://${host}:5001/video_feed?t=${new Date().getTime()}`;
+                        img.style.display = 'block';
+                        placeholder.style.display = 'none';
+                    }, 2000); // give combined.py time to start streaming
+                }
+            } catch (e) { checkServerConnection(false); }
+        }
+
+        async function stopProcess(scene) {
+            if (!serverConnected) return;
+            try {
+                await fetch(`${BASE_URL}/api/stop`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ scene })
+                });
+                if (scene === 'detect') {
+                    const img = document.getElementById(`video-${scene}`);
+                    const placeholder = document.getElementById(`placeholder-${scene}`);
+                    img.src = '';
+                    img.style.display = 'none';
+                    placeholder.style.display = 'block';
+                    placeholder.innerHTML = '● Stream stopped';
+                }
+                if (scene === 'enroll') setTimeout(refreshDB, 1500); // refresh after enroll stops
+            } catch (e) { checkServerConnection(false); }
+        }
+
+        let runningStatuses = {};
+
+        function updateUIStatus() {
+            ['detect', 'enroll', 'tele_bot', 'tele_watch', 'tele_pair'].forEach(scene => {
+                const el = document.getElementById(`status-${scene}`);
+                if (el) {
+                    const isRunning = runningStatuses[scene];
+                    if (isRunning) {
+                        el.style.color = '#28c840';
+                        el.innerHTML = scene.startsWith('tele_') ? 'Running' : '<span class="status-dot status-running"></span> Running';
+                    } else {
+                        el.style.color = '#a63b46';
+                        el.innerHTML = scene.startsWith('tele_') ? 'Stopped' : '<span class="status-dot status-stopped"></span> Stopped';
+                    }
+                }
+            });
+        }
+
+        // Polling Loop
+        setInterval(async () => {
+            try {
+                // Status
+                const res = await fetch(`${BASE_URL}/api/status`);
+                if (!res.ok) throw new Error();
+                checkServerConnection(true);
+
+                runningStatuses = await res.json();
+                updateUIStatus();
+
+                // Logs
+                const logScenes = ['detect', 'enroll', 'manage', 'tele_bot', 'tele_watch', 'tele_pair'];
+                for (let scene of logScenes) {
+                    const logRes = await fetch(`${BASE_URL}/api/logs?scene=${scene}`);
+                    const logData = await logRes.json();
+                    if (logData.logs && logData.logs.length > 0) {
+                        const consoleEl = document.getElementById(`console-${scene}`);
+                        if (consoleEl) {
+                            logData.logs.forEach(line => {
+                                consoleEl.innerHTML += `<div>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+                            });
+                            consoleEl.scrollTop = consoleEl.scrollHeight;
+                        }
+                    }
+                }
+            } catch (e) {
+                checkServerConnection(false);
+            }
+        }, 1000);
+
+        // Database Functions
+        async function refreshDB() {
+            if (!serverConnected) return;
+            try {
+                const res = await fetch(`${BASE_URL}/api/db`);
+                const data = await res.json();
+                dbData = data.db || [];
+
+                let html = `==============================\n       DATABASE MANAGER\n==============================\nTotal people enrolled: ${dbData.length}\n------------------------------\n`;
+                if (dbData.length === 0) {
+                    html += `  (database is empty)\n`;
+                } else {
+                    dbData.forEach((p, i) => {
+                        html += `  ${i + 1}. ${p.name}  (${p.photos} photo(s))\n`;
+                    });
+                }
+                html += `------------------------------\n  Use the buttons → to manage\n==============================`;
+                document.getElementById('db-preview-box').innerHTML = html;
+            } catch (e) {
+                document.getElementById('db-preview-box').innerHTML = "ERROR loading database.npy";
+            }
+        }
+
+        function openDeleteModal() {
+            if (!serverConnected) return alert("Please run 'python backend_server.py' first!");
+            if (dbData.length === 0) return alert('Database is empty.');
+            const select = document.getElementById('db-delete-select');
+            select.innerHTML = '';
+            dbData.forEach((p, i) => {
+                select.innerHTML += `<option value="${i}">${i + 1}. ${p.name}</option>`;
+            });
+            document.getElementById('db-modal').style.display = 'flex';
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+            const idx = document.getElementById('db-delete-select').value;
+            try {
+                await fetch(`${BASE_URL}/api/db/delete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ index: parseInt(idx) })
+                });
+                document.getElementById('db-modal').style.display = 'none';
+                refreshDB();
+            } catch (e) { checkServerConnection(false); }
+        });
+
+        async function clearDB() {
+            if (!serverConnected) return alert("Please run 'python backend_server.py' first!");
+            if (confirm("Delete ALL persons?\nThis cannot be undone.")) {
+                try {
+                    await fetch(`${BASE_URL}/api/db/clear`, { method: 'POST' });
+                    refreshDB();
+                } catch (e) { checkServerConnection(false); }
+            }
+        }
+
+    </script>
+</body>
+
+</html>
