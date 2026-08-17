@@ -2,7 +2,7 @@ import json
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
-TOKEN = "8749601932:AAEGoIk8AjEzOlX7vzoPbEhI5_yv5XvCcqA"
+TOKEN = "Enter your Token"
 PAIR_FILE = "pairing.json"
 DEVICE_FILE = "devices.json"
 
