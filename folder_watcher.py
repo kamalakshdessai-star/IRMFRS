@@ -9,7 +9,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 # -------------------------------
 # CONFIG
 # -------------------------------
-TOKEN = "8749601932:AAEGoIk8AjEzOlX7vzoPbEhI5_yv5XvCcqA"
+TOKEN = "Enter Your Token"
 WATCH_FOLDER = r"C:\Users\Kamlaksh\Desktop\Dlink Proj\sus images"
 DEVICE_ID = "DCS-F5615-L1C"
 
